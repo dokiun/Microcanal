@@ -1,0 +1,6 @@
+STL: 436 triángulos | caja 0.3 x 0.4 x 5 mm (x,y,z)
+AVISO: en x los rasgos del STL no caen en nodos (desajuste 0.25 celda); la malla se ajustará por snapping. Prueba otro TARGET_CELLS.
+Rasgo mínimo en x: 6.27 um = 0.9 celdas base   <-- AVISO: pocas celdas; sube TARGET_CELLS
+Rasgo mínimo en y: 50 um = 8.0 celdas base
+Malla base uniforme: 45 x 64 x 171 = 492480 celdas (celda 6.67 x 6.25 x 29.24 um)
+Capas en el fluido: 5, 1.ª capa 1.33 um (relativa 0.2), razón 1.3

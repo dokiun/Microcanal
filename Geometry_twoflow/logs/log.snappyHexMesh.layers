@@ -8,12 +8,12 @@
 Build  : _b8cf4d35-20260127 OPENFOAM=2412 patch=260127 version=2412
 Arch   : "LSB;label=32;scalar=64"
 Exec   : snappyHexMesh -region fluid -overwrite
-Date   : Nov 09 2026
-Time   : 22:27:37
+Date   : Nov 10 2026
+Time   : 18:32:23
 Host   : ThinkPad-T490
-PID    : 20970
+PID    : 38441
 I/O    : uncollated
-Case   : /home/gabs/Documentos/twoPhaseFlow_Copy/Cambios/NUEVO
+Case   : /home/gabs/Documentos/Microcanal/Geometry_twoflow
 nProcs : 1
 trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
 fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
@@ -72,7 +72,7 @@ Edge intersection testing:
     Number of edges             : 759296
     Number of edges to retest   : 759296
     Number of intersected edges : 25600
-Calculated surface intersections in = 1.07 s
+Calculated surface intersections in = 1.34 s
 
 Initial mesh : cells:245760  faces:759296  points:268226
 Cells per refinement level:
@@ -158,7 +158,7 @@ Checking faces in error :
     faces on cells with determinant < 0.001                : 0
 Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
 Converting zoned faces into baffles ...
-Created 0 baffles in = 1.43 s
+Created 0 baffles in = 1.48 s
 
 
 Duplicating 0 points on faceZones of type boundary
@@ -263,7 +263,7 @@ patch          faces        layers        overall thickness
 fluid_to_solid 25600    3        3        6.35e-06  83.2    
 
 Converting baffles back into zoned faces ...
-Converted baffles in = 6.68 s
+Converted baffles in = 6.86 s
 
 
 Writing 76800 added cells to cellSet addedCells
@@ -272,8 +272,8 @@ Layer mesh : cells:322560  faces:991136  points:346472
 Cells per refinement level:
     0	322560
 Writing mesh to time constant
-Wrote mesh in = 0.03 s.
-Layers added in = 8.12 s.
+Wrote mesh in = 0.08 s.
+Layers added in = 8.4 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -286,6 +286,6 @@ Checking faces in error :
     faces with face twist < 0.02                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 10.98 s.
+Finished meshing in = 11.67 s.
 End
 

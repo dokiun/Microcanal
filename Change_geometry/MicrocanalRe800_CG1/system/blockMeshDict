@@ -1,0 +1,20 @@
+FoamFile { version 2.0; format ascii; class dictionary; object blockMeshDict; }
+// GENERADO por prepMesh.py a partir del STL. No editar a mano.
+convertToMeters 1;
+vertices
+(
+    (-0.000149999991 -0.000199999988 0) (0.000149999991 -0.000199999988 0) (0.000149999991 0.000199999988 0) (-0.000149999991 0.000199999988 0)
+    (-0.000149999991 -0.000199999988 0.005) (0.000149999991 -0.000199999988 0.005) (0.000149999991 0.000199999988 0.005) (-0.000149999991 0.000199999988 0.005)
+);
+blocks ( hex (0 1 2 3 4 5 6 7) (45 64 171) simpleGrading (1 1 1) );
+edges ();
+boundary
+(
+    inlet       { type patch; faces ((0 3 2 1)); }
+    outlet      { type patch; faces ((4 5 6 7)); }
+    outerBottom { type wall; faces ((0 1 5 4)); }
+    outerRight  { type symmetryPlane; faces ((1 2 6 5)); }
+    outerTop    { type wall; faces ((2 3 7 6)); }
+    outerLeft   { type symmetryPlane; faces ((3 0 4 7)); }
+);
+mergePatchPairs ();

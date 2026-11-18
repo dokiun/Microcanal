@@ -1,0 +1,36 @@
+#!/bin/bash
+# Limpia solo los artefactos de la malla generada en el caso.
+# Conserva la geometría, los diccionarios y los campos físicos en 0/.
+
+set -euo pipefail
+cd "$(dirname "$0")" || exit 1
+
+echo "Borrando la malla generada del caso Change_geometry"
+
+# Malla base y mallas regionales en constant/
+rm -rf constant/polyMesh
+rm -rf constant/fluid/polyMesh
+rm -rf constant/solid/polyMesh
+
+# Mallas regionales usadas por el splitMeshRegions y las zonas temporales
+rm -rf 0/fluid/polyMesh
+rm -rf 0/solid/polyMesh
+rm -rf 0/cellToRegion
+rm -rf 0/fluid/cellToRegion
+rm -rf 0/solid/cellToRegion
+rm -rf constant/cellToRegion
+rm -rf constant/fluid/cellToRegion
+rm -rf constant/solid/cellToRegion
+
+# Archivos intermedios de OpenFOAM
+rm -rf processor*
+rm -rf postProcessing
+rm -rf logs
+rm -rf log.*
+rm -f *.foam
+
+# Directorios temporales numéricos de ejecución, conservando 0/
+find . -maxdepth 1 -type d \( -name '[1-9]*' -o -name '0.[0-9]*' -o -name 'processor*' \) -exec rm -rf {} +
+
+echo "Malla limpia. Se conservan geometry/, system/, constant/triSurface/ y los campos físicos de 0/."
+echo "Para regenerarla, ejecuta: bash AllmeshSTL"

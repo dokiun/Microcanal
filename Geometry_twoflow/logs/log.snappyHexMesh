@@ -8,12 +8,12 @@
 Build  : _b8cf4d35-20260127 OPENFOAM=2412 patch=260127 version=2412
 Arch   : "LSB;label=32;scalar=64"
 Exec   : snappyHexMesh -overwrite
-Date   : Nov 09 2026
-Time   : 22:26:56
+Date   : Nov 10 2026
+Time   : 18:31:28
 Host   : ThinkPad-T490
-PID    : 20951
+PID    : 38368
 I/O    : uncollated
-Case   : /home/gabs/Documentos/twoPhaseFlow_Copy/Cambios/NUEVO
+Case   : /home/gabs/Documentos/Microcanal/Geometry_twoflow
 nProcs : 1
 trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
 fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
@@ -34,17 +34,17 @@ libpostProcess.so: cannot open shared object file: No such file or directory
 libfluidThermo.so: cannot open shared object file: No such file or directory
 Create mesh for time = 0
 
-Read mesh in = 0.57 s
+Read mesh in = 0.63 s
 
 Overall mesh bounding box  : (-0.00015 -0.0002 0) (0.00015 0.0002 0.005)
 Relative tolerance         : 1e-08
 Absolute matching distance : 5.0249378e-11
 
 Reading refinement surfaces.
-Read refinement surfaces in = 0 s
+Read refinement surfaces in = 0.01 s
 
 Reading refinement shells.
-Read refinement shells in = 0 s
+Read refinement shells in = 0.01 s
 
 Setting refinement level of surface to be consistent with shells.
 For geometry Microcanal_m.stl detected 0 uncached triangles out of 44
@@ -58,7 +58,7 @@ Read edgeMesh Microcanal_m.eMesh
 
 Refinement level according to distance to "Microcanal_m.eMesh" (24 points, 36 edges).
     level 0 for all cells within 0 metre.
-Read features in = 0.01 s
+Read features in = 0 s
 
 
 Determining initial surface intersections
@@ -72,7 +72,7 @@ Edge intersection testing:
     Number of edges             : 1990656
     Number of edges to retest   : 1990656
     Number of intersected edges : 51200
-Calculated surface intersections in = 2.86 s
+Calculated surface intersections in = 3.71 s
 
 Initial mesh : cells:655360  faces:1990656  points:680225
 Cells per refinement level:
@@ -91,7 +91,7 @@ microcanal:
 6     wall                microcanal                    
 7     wall                microcanal_slave              
 
-Added patches in = 0.07 s
+Added patches in = 0.14 s
 
 Edge intersection testing:
     Number of edges             : 1990656
@@ -108,7 +108,7 @@ Feature refinement iteration 0
 ------------------------------
 
 No cells marked for refinement since reached limit 79000.
-Determined cells to refine in = 0.79 s
+Determined cells to refine in = 1.08 s
 Selected for feature refinement : 0 cells (out of 655360)
 Stopping refining since too few cells selected.
 
@@ -117,7 +117,7 @@ Surface refinement iteration 0
 ------------------------------
 
 No cells marked for refinement since reached limit 79000.
-Determined cells to refine in = 0.02 s
+Determined cells to refine in = 0.05 s
 Selected for refinement : 0 cells (out of 655360)
 Stopping refining since too few cells selected.
 
@@ -149,16 +149,8 @@ Shell refinement iteration 0
 ----------------------------
 
 No cells marked for refinement since reached limit 79000.
-Determined cells to refine in = 2.93 s
+Determined cells to refine in = 3.69 s
 Selected for internal refinement : 0 cells (out of 655360)
-Stopping refining since too few cells selected.
-
-
-Dangling coarse cells refinement iteration 0
---------------------------------------------
-
-Determined cells to refine in = 0.05 s
-Selected for refinement : 0 cells (out of 655360)
 Stopping refining since too few cells selected.
 
 
@@ -170,10 +162,18 @@ Selected for refinement : 0 cells (out of 655360)
 Stopping refining since too few cells selected.
 
 
+Dangling coarse cells refinement iteration 0
+--------------------------------------------
+
+Determined cells to refine in = 0.05 s
+Selected for refinement : 0 cells (out of 655360)
+Stopping refining since too few cells selected.
+
+
 Refinement transition refinement iteration 0
 --------------------------------------------
 
-Determined cells to refine in = 0.03 s
+Determined cells to refine in = 0.09 s
 Selected for refinement : 0 cells (out of 655360)
 Stopping refining since too few cells selected.
 
@@ -192,7 +192,7 @@ Found 1 closed, named surfaces. Assigning cells in/outside these surfaces to the
 
 Walking from known cellZones; crossing a faceZone face changes cellZone
 
-Created baffles in = 1.32 s
+Created baffles in = 1.86 s
 
 
 After introducing baffles : cells:655360  faces:1990656  points:680225
@@ -208,12 +208,12 @@ Introducing baffles to block off problem cells
     Did not visit some faces, e.g. face 0 at (-0.0001453125 -0.000196875 1.5625e-05)
 Assigning these faces to patch 6
 markFacesOnProblemCells : marked 0 additional internal faces to be converted into baffles.
-Analyzed problem cells in = 0.79 s
+Analyzed problem cells in = 1.26 s
 
 
 Introducing baffles to delete problem cells.
 
-Created baffles in = 0.23 s
+Created baffles in = 0.42 s
 
 
 After introducing baffles : cells:655360  faces:1990656  points:680225
@@ -232,7 +232,7 @@ Walking from known cellZones; crossing a faceZone face changes cellZone
 Remove unreachable sections of mesh
 -----------------------------------
 
-Split mesh in = 0.97 s
+Split mesh in = 1.83 s
 
 
 After subsetting : cells:655360  faces:1990656  points:680225
@@ -285,7 +285,7 @@ Found 1 closed, named surfaces. Assigning cells in/outside these surfaces to the
 
 Walking from known cellZones; crossing a faceZone face changes cellZone
 
-Created baffles in = 3.41 s
+Created baffles in = 4.85 s
 
 
 After introducing baffles : cells:655360  faces:1990656  points:680225
@@ -301,12 +301,12 @@ Introducing baffles to block off problem cells
     Did not visit some faces, e.g. face 0 at (-0.0001453125 -0.000196875 1.5625e-05)
 Assigning these faces to patch 6
 markFacesOnProblemCells : marked 0 additional internal faces to be converted into baffles.
-Analyzed problem cells in = 0.79 s
+Analyzed problem cells in = 1.09 s
 
 
 Introducing baffles to delete problem cells.
 
-Created baffles in = 0.24 s
+Created baffles in = 0.31 s
 
 
 After introducing baffles : cells:655360  faces:1990656  points:680225
@@ -325,7 +325,7 @@ Walking from known cellZones; crossing a faceZone face changes cellZone
 Remove unreachable sections of mesh
 -----------------------------------
 
-Split mesh in = 0.98 s
+Split mesh in = 1.32 s
 
 
 After subsetting : cells:655360  faces:1990656  points:680225
@@ -361,7 +361,7 @@ Cells per refinement level:
     0	655360
 Writing mesh to time constant
 Wrote mesh in = 0.07 s.
-Mesh refined in = 12.99 s.
+Mesh refined in = 18.4 s.
 
 Morphing phase
 --------------
@@ -376,7 +376,7 @@ Edge intersection testing:
     Number of edges             : 2016256
     Number of edges to retest   : 203836
     Number of intersected edges : 76800
-Created 25600 baffles in = 2.49 s
+Created 25600 baffles in = 2.95 s
 
 
 Duplicating 0 points on faceZones of type boundary
@@ -414,11 +414,11 @@ Checking faces in error :
     faces with face twist < 0.02                           : 0
     faces on cells with determinant < 0.001                : 0
 Detected 0 illegal faces (concave, zero area or negative cell pyramid volume)
-Checked initial mesh in = 2.68 s
+Checked initial mesh in = 3.13 s
 
 
 Smoothing patch points ...
-Patch points smoothed in = 0.06 s
+Patch points smoothed in = 0.12 s
 
 
 
@@ -429,7 +429,7 @@ Calculating patchDisplacement as distance to nearest surface point ...
     zone points     : attract to zone surface only
 
 Wanted displacement : average:5.6200986e-12 min:0 max:1.1198558e-10
-Calculated surface displacement in = 0.02 s
+Calculated surface displacement in = 0.03 s
 
 
 Detecting near surfaces ...
@@ -462,7 +462,7 @@ Smoothing displacement ...
 Iteration 0
 Iteration 10
 Iteration 20
-Displacement smoothed in = 2.09 s
+Displacement smoothed in = 2.14 s
 
 
 Moving mesh ...
@@ -480,7 +480,7 @@ Checking faces in error :
     faces with face twist < 0.02                           : 0
     faces on cells with determinant < 0.001                : 0
 Successfully moved mesh
-Moved mesh in = 2.91 s
+Moved mesh in = 3.95 s
 
 
 Edge intersection testing:
@@ -488,7 +488,7 @@ Edge intersection testing:
     Number of edges to retest   : 25600
     Number of intersected edges : 51200
 Repatching faces according to nearest surface ...
-Repatched 0 faces in = 1.66 s
+Repatched 0 faces in = 2.21 s
 
 
 Edge intersection testing:
@@ -508,8 +508,8 @@ Snapped mesh : cells:655360  faces:1990656  points:680225
 Cells per refinement level:
     0	655360
 Writing mesh to time constant
-Wrote mesh in = 0.07 s.
-Mesh snapped in = 13.26 s.
+Wrote mesh in = 0.14 s.
+Mesh snapped in = 16.29 s.
 Checking final mesh ...
 Checking faces in error :
     non-orthogonality > 65  degrees                        : 0
@@ -522,6 +522,6 @@ Checking faces in error :
     faces with face twist < 0.02                           : 0
     faces on cells with determinant < 0.001                : 0
 Finished meshing without any errors
-Finished meshing in = 32.4 s.
+Finished meshing in = 42.73 s.
 End
 
