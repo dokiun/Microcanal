@@ -1,8 +1,0 @@
-Traceback (most recent call last):
-  File "/home/gabs/Documentos/Microcanal/Change_geometry/MicrocanalRe800V3/geometry/prepMesh.py", line 39, in <module>
-    tri = read_stl(STL_IN) * SCALE
-          ~~~~~~~~^^^^^^^^
-  File "/home/gabs/Documentos/Microcanal/Change_geometry/MicrocanalRe800V3/geometry/prepMesh.py", line 31, in read_stl
-    d = open(path, "rb").read()
-        ~~~~^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'Microcanal.stl'

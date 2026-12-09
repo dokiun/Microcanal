@@ -1,0 +1,42 @@
+// Muestreo de las caras reales de la malla, incluidas las interfaces completas.
+// Una captura cada 0.416667 ms de tiempo simulado.
+
+cuttingPlanesFluid
+{
+    type surfaces;
+    libs (sampling);
+    region fluid;
+    writeControl adjustableRunTime;
+    writeInterval 0.0004166666667;
+    surfaceFormat vtk;
+    fields (p U T);
+    surfaces
+    {
+        inlet { type patch; patches (inlet); interpolate false; }
+        outlet { type patch; patches (outlet); interpolate false; }
+        left { type patch; patches (outerLeft); interpolate false; }
+        right { type patch; patches (outerRight); interpolate false; }
+        interface { type patch; patches (fluid_to_solid); interpolate false; }
+    }
+}
+
+cuttingPlanesSolid
+{
+    type surfaces;
+    libs (sampling);
+    region solid;
+    writeControl adjustableRunTime;
+    writeInterval 0.0004166666667;
+    surfaceFormat vtk;
+    fields (p T);
+    surfaces
+    {
+        inlet { type patch; patches (inlet); interpolate false; }
+        outlet { type patch; patches (outlet); interpolate false; }
+        bottom { type patch; patches (outerBottom); interpolate false; }
+        top { type patch; patches (outerTop); interpolate false; }
+        left { type patch; patches (outerLeft); interpolate false; }
+        right { type patch; patches (outerRight); interpolate false; }
+        interface { type patch; patches (solid_to_fluid); interpolate false; }
+    }
+}

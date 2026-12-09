@@ -1,0 +1,77 @@
+// Parar si el rango de temperatura de interfaz es menor de 0.05 K
+// durante los ultimos 0.005 s simulados. Tras reiniciar se llena la ventana.
+paradaTemperaturaInterfaz
+{
+    type            coded;
+    libs            (utilityFunctionObjects);
+    name            paradaTemperaturaInterfazCodigo;
+    region          solid;
+    executeControl  timeStep;
+    executeInterval 1;
+    writeControl    timeStep;
+    writeInterval   1;
+    codeInclude
+    #{
+        #include "fvCFD.H"
+        #include <deque>
+        #include <utility>
+    #};
+    codeOptions
+    #{
+        -I$(LIB_SRC)/finiteVolume/lnInclude \
+        -I$(LIB_SRC)/meshTools/lnInclude
+    #};
+    codeLibs
+    #{
+        -lfiniteVolume -lmeshTools
+    #};
+    codeData
+    #{
+        std::deque<std::pair<Foam::scalar, Foam::scalar>> muestras_;
+    #};
+    codeExecute
+    #{
+        const fvMesh& m = mesh();
+        const label patchI = m.boundaryMesh().findPatchID("solid_to_fluid");
+        if (patchI < 0)
+        {
+            FatalErrorInFunction << "No existe el patch solid_to_fluid" << exit(FatalError);
+        }
+        const volScalarField& T = m.lookupObject<volScalarField>("T");
+        const scalarField& areas = m.magSf().boundaryField()[patchI];
+        const scalar area = gSum(areas);
+        if (area <= VSMALL)
+        {
+            FatalErrorInFunction << "Area de interfaz nula" << exit(FatalError);
+        }
+        const scalar promedio = gSum(areas*T.boundaryField()[patchI])/area;
+        const scalar ahora = time().value();
+        const scalar inicio = ahora - 0.005;
+        muestras_.emplace_back(ahora, promedio);
+        // Conservar una muestra anterior al inicio para interpolar el borde.
+        while (muestras_.size() > 1 && muestras_[1].first <= inicio)
+        {
+            muestras_.pop_front();
+        }
+        if (muestras_.size() > 1 && muestras_.front().first <= inicio)
+        {
+            const auto& a = muestras_[0];
+            const auto& b = muestras_[1];
+            const scalar fraccion = (inicio - a.first)/(b.first - a.first);
+            const scalar borde = a.second + fraccion*(b.second - a.second);
+            scalar minimo = borde;
+            scalar maximo = borde;
+            for (std::size_t i = 1; i < muestras_.size(); ++i)
+            {
+                minimo = min(minimo, muestras_[i].second);
+                maximo = max(maximo, muestras_[i].second);
+            }
+            if (maximo - minimo < 0.05)
+            {
+                Info<< "Parada por temperatura de interfaz: variacion = "
+                    << maximo - minimo << " K en 0.005 s; escribiendo resultados" << nl;
+                time().stopAt(Time::stopAtControls::saWriteNow);
+            }
+        }
+    #};
+}
