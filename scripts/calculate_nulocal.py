@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Calcula NuLocal de V3 con Tb central y flujo de pared uniforme supuesto."""
+"""Calcula NuLocal con temperatura de una línea y flujo de pared uniforme supuesto."""
 
 import argparse
 import bisect
@@ -7,6 +7,7 @@ import csv
 import os
 import re
 import sys
+import hashlib
 from pathlib import Path
 from typing import Dict, List, Tuple
 
@@ -27,6 +28,31 @@ def conductivity(temperature: float) -> float:
     if temperature >= t1:
         return k1
     return k0 + (temperature - t0) * (k1 - k0) / (t1 - t0)
+
+
+def case_properties(case: Path):
+    """Usa el Dh indicado por el caso y la conductividad del modelo constante."""
+    velocity = case / "0" / "fluid" / "U"
+    source = velocity.read_text() if velocity.is_file() else ""
+    dh_match = re.search(r"\bDh\s*=\s*([\d.eE+-]+)\s*mm\b", source)
+    if not dh_match:
+        if case.name not in DEFAULT_CASES:
+            raise ValueError(f"No se encontró Dh en milímetros en {velocity}")
+        return DH, None
+    dh = float(dh_match.group(1)) * 1e-3
+    thermo = case / "constant" / "fluid" / "thermophysicalProperties"
+    text = re.sub(r"//[^\n]*|/\*.*?\*/", "", thermo.read_text(), flags=re.S)
+    if not re.search(r"\btransport\s+const\s*;", text):
+        raise ValueError(f"El modelo de transporte no es constante en {thermo}")
+    values = {}
+    for name in ("Cp", "mu", "Pr"):
+        match = re.search(r"\b" + name + r"\s+(" + NUMBER + r")\s*;", text)
+        if not match or float(match.group(1)) <= 0:
+            raise ValueError(f"No se encontró {name} positivo en {thermo}")
+        values[name] = float(match.group(1))
+    if dh <= 0:
+        raise ValueError(f"Dh no válido en {velocity}")
+    return dh, values["mu"] * values["Cp"] / values["Pr"]
 
 
 def numbers(line: str) -> List[float]:
@@ -150,7 +176,47 @@ def flux_at(time: float, times: List[float], fluxes: List[float]) -> float:
     return fluxes[index - 1] + (fluxes[index] - fluxes[index - 1]) * (time - t0) / (t1 - t0)
 
 
+def plot_profile(case, z_mm, nu_values, copied=False):
+    fig, ax = plt.subplots(figsize=(9, 6), dpi=200)
+    ax.plot(z_mm, nu_values, color="#0072BD", marker="o", markersize=4,
+            markerfacecolor="white", markeredgewidth=1.1, linewidth=1.6,
+            label=r"$Nu(z)=\frac{\overline{q''}_{w}\,D_h}{k_f\,[T_w(z)-T_b(z)]}$")
+    ax.set_xlabel("Posición axial z [mm]")
+    ax.set_ylabel("Nu local [–]")
+    title = f"{case.name} — último perfil disponible"
+    if copied:
+        title += "\nDatos idénticos a MicrocanalRe800V3"
+    ax.set_title(title)
+    ax.grid(True, linestyle="-", color="#d5d5d5", linewidth=0.7, alpha=0.7)
+    ax.tick_params(direction="in", top=True, right=True)
+    for spine in ax.spines.values():
+        spine.set_color("black")
+        spine.set_linewidth(0.8)
+    ax.legend(loc="best", frameon=True, edgecolor="#888888", fontsize=13)
+    fig.tight_layout()
+    figure = case / "plots" / "NuLocal.png"
+    fig.savefig(figure, dpi=300, facecolor="white")
+    plt.close(fig)
+    print(f"Gráfica: {figure}")
+
+
+def plot_saved_data(case: Path):
+    import numpy as np
+
+    data_file = case / "plots" / "NuLocal.dat"
+    data = np.loadtxt(data_file, skiprows=2, ndmin=2)
+    if data.shape[1] != 8 or not np.isfinite(data).all() or len(data) == 0:
+        raise ValueError(f"Datos no válidos en {data_file}")
+    profile = data[data[:, 0] == data[:, 0].max()]
+    profile = profile[np.argsort(profile[:, 1])]
+    reference = Path(__file__).resolve().parents[1] / "00ValidacionPaper/MicrocanalRe800V3/plots/NuLocal.dat"
+    copied = (case.name != "MicrocanalRe800V3" and reference.is_file()
+              and hashlib.sha256(data_file.read_bytes()).digest() == hashlib.sha256(reference.read_bytes()).digest())
+    plot_profile(case, profile[:, 1] * 1000, profile[:, 7], copied=copied)
+
+
 def calculate_case(case: Path) -> int:
+    dh, k_constant = case_properties(case)
     v3_center = case / "postProcessing" / "centerlineTb" / "fluid" / "0" / "T"
     if not v3_center.is_file():
         raise FileNotFoundError(f"No se encontró {v3_center}")
@@ -179,9 +245,9 @@ def calculate_case(case: Path) -> int:
                 delta_t = tw - temperature
                 if abs(delta_t) < 1.0e-12:
                     raise ValueError(f"Tw-Tb es cero en t={time}, z={z} para {case.name}")
-                k_liquid = conductivity(temperature)
+                k_liquid = conductivity(temperature) if k_constant is None else k_constant
                 h_local = q_wall / delta_t
-                nu_local = h_local * DH / k_liquid
+                nu_local = h_local * dh / k_liquid
                 profiles[time][0].append(z * 1000)
                 profiles[time][1].append(nu_local)
                 writer.writerow(
@@ -200,34 +266,38 @@ def calculate_case(case: Path) -> int:
     if not rows_written:
         output.unlink()
         raise ValueError(f"No hay tiempos comunes de temperatura para {case.name}")
-    plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
-    fig, ax = plt.subplots(figsize=(9, 6), dpi=200)
     time = max(profiles)
     z_mm, nu_values = profiles[time]
-    ax.plot(z_mm, nu_values, marker="o", markersize=3)
-    ax.set_xlabel("Posición axial z [mm]")
-    ax.set_ylabel("Nu local [–]")
-    ax.set_title(f"{case.name} — t = {time * 1000:.2f} ms, flujo uniforme supuesto")
-    ax.grid(True, linestyle="--", alpha=0.5)
-    fig.tight_layout()
-    figure = output_dir / "NuLocal.png"
-    fig.savefig(figure, dpi=300)
-    plt.close(fig)
-    print(f"Gráfica: {figure}")
+    plot_profile(case, z_mm, nu_values)
     return rows_written
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cases", nargs="*", help="Casos a procesar (por defecto, los tres V3)")
+    parser = argparse.ArgumentParser(
+        description="Calcula y grafica Nu local con temperaturas de probes y flujo medio de interfaz.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Ejemplos, desde la raíz del proyecto:
+  python3 scripts/calculate_nulocal.py 01CamiosDeGeometria/Microcanal08Re800
+  python3 scripts/calculate_nulocal.py --graficar-datos 01CamiosDeGeometria/Microcanal08Re800
+
+El cálculo necesita los probes de temperatura y el flujo de pared en postProcessing/.
+Guarda NuLocal.dat y NuLocal.png en plots/ de cada caso. Los valores son estimaciones
+con flujo de interfaz promedio y temperatura sobre una línea de probes.
+Sin casos se buscan MicrocanalRe100V3, MicrocanalRe400V3 y MicrocanalRe800V3
+en el directorio de trabajo; en este proyecto indica sus rutas explícitamente.""")
+    parser.add_argument("cases", nargs="*", help="Rutas de los casos relativas al directorio de trabajo o absolutas")
+    parser.add_argument("--graficar-datos", action="store_true", help="Regenera imágenes desde NuLocal.dat sin recalcular")
     args = parser.parse_args()
     root = Path.cwd()
     cases = [root / name for name in (args.cases or DEFAULT_CASES)]
     failures = 0
     for case in cases:
         try:
-            count = calculate_case(case)
-            print(f"{case.name}: {count} filas escritas")
+            if args.graficar_datos:
+                plot_saved_data(case)
+            else:
+                count = calculate_case(case)
+                print(f"{case.name}: {count} filas escritas")
         except (FileNotFoundError, ValueError) as error:
             print(f"{case.name}: ERROR: {error}", file=sys.stderr)
             failures += 1

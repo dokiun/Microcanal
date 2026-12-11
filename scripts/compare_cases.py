@@ -36,8 +36,16 @@ def case_folder(name):
 
 
 def select_cases(args=None):
-    parser = argparse.ArgumentParser(description="Compara dos o más carpetas de casos")
-    parser.add_argument("carpetas", nargs="*", help="Nombres de carpetas dentro del proyecto")
+    parser = argparse.ArgumentParser(
+        description="Compara las series térmicas e hidráulicas de dos o más casos.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Ejemplo, desde la raíz del proyecto:
+  python3 -m scripts.compare_cases CASO_1_EN_LA_RAIZ CASO_2_EN_LA_RAIZ
+
+Los casos deben estar directamente en la raíz y tener datos en postProcessing/.
+Sin argumentos se solicitan los nombres de forma interactiva.
+Las figuras se guardan en plots/ de la raíz. El Nu global utiliza Dh = 0,2 mm.""")
+    parser.add_argument("carpetas", nargs="*", help="Nombres de los casos situados directamente en la raíz")
     names = parser.parse_args(args).carpetas
     if names:
         if len(names) < 2:

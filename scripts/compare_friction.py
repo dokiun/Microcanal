@@ -76,10 +76,18 @@ def case_point(root, time):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Compara caída de presión y f_app · Re nominal en un instante común.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Ejemplo, desde la raíz del proyecto:
+  python3 -m scripts.compare_friction --time-ms 10 CASO_1_EN_LA_RAIZ CASO_2_EN_LA_RAIZ
+
+Los casos deben estar directamente en la raíz, con datos en postProcessing/ y
+una ficha <nombre-del-caso>.dat. Sin nombres se solicitan de forma interactiva.
+Las figuras se guardan en plots/ de la raíz.""")
     parser.add_argument("--time-ms", type=float, default=10.0,
                         help="Instante de comparación en milisegundos (predeterminado: 10)")
-    parser.add_argument("carpetas", nargs="*")
+    parser.add_argument("carpetas", nargs="*", help="Nombres de los casos situados directamente en la raíz")
     args = parser.parse_args()
     if not np.isfinite(args.time_ms) or args.time_ms < 0:
         parser.error("--time-ms debe ser un número finito no negativo")

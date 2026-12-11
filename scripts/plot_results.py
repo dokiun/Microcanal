@@ -111,8 +111,15 @@ def on_times(series, times, column):
 
 
 def select_case():
-    parser = argparse.ArgumentParser(description="Grafica resultados de una carpeta de caso")
-    parser.add_argument("carpeta", help="Nombre de la carpeta del caso dentro del proyecto")
+    parser = argparse.ArgumentParser(
+        description="Grafica temperaturas, caída de presión, coeficiente convectivo y Nusselt para un caso.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Ejemplo, desde la raíz del proyecto:
+  python3 -m scripts.plot_results CASO_EN_LA_RAIZ
+
+El caso debe estar directamente en la raíz y contener datos en postProcessing/.
+La figura se guarda en plots/ del caso. El Nu global utiliza Dh = 0,2 mm.""")
+    parser.add_argument("carpeta", help="Nombre de una carpeta de caso situada directamente en la raíz del proyecto")
     args = parser.parse_args()
     folder = PROJECT / args.carpeta
     if folder.resolve().parent != PROJECT or not folder.is_dir():
